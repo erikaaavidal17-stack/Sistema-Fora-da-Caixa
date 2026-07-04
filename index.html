@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fora da Caixa — Sistema de Gestão (Protótipo)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+  :root{
+    --teal:#17726A;--teal-d:#0F3D3A;--teal-soft:#E7F1EF;
+    --amber:#E4933B;--amber-soft:#FBEEDD;--green:#2E7D32;--green-soft:#E6F2E7;
+    --warn:#B26A00;--warn-soft:#FBF0DD;--red:#C0392B;--red-soft:#FBE8E6;
+    --bg:#F4F6F6;--card:#FFFFFF;--ink:#1E2A2A;--mut:#6B7A7A;--line:#E4E9E9;--line-2:#EEF2F2;
+  }
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+  a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer}
+  .shell{display:flex;min-height:100vh}
+  .side{width:238px;background:var(--card);border-right:1px solid var(--line);position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;padding:16px 13px;z-index:20;overflow:auto}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px}
+  .logo{width:34px;height:34px;border-radius:10px;background:conic-gradient(from 200deg,#17726A,#E4933B,#C0392B,#3B6FB0,#17726A);flex:none}
+  .brand b{font-size:15px;font-weight:800;letter-spacing:-.2px}.brand small{display:block;color:var(--mut);font-size:11px;font-weight:500}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;color:#3c4a4a;font-weight:600;font-size:13.5px}
+  .nav a svg{width:18px;height:18px;flex:none;stroke:#7c8a8a;stroke-width:2;fill:none}
+  .nav a:hover{background:var(--line-2)}.nav a.on{background:var(--teal-soft);color:var(--teal-d)}.nav a.on svg{stroke:var(--teal)}
+  .nav-sec{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#9aa8a8;text-transform:uppercase;padding:16px 11px 6px}
+  .side-foot{margin-top:auto;padding:12px 8px 4px;color:var(--mut);font-size:11px;border-top:1px solid var(--line)}
+  .main{margin-left:238px;flex:1;min-width:0}
+  .top{position:sticky;top:0;background:rgba(244,246,246,.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:space-between;padding:15px 28px;border-bottom:1px solid var(--line);z-index:10}
+  .top h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.4px}
+  .top .who{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12.5px;font-weight:600}
+  .top .who .av{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700}
+  .wrap{padding:22px 28px 60px}
+  .grid{display:grid;gap:16px}.cards{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .stat .lbl{color:var(--mut);font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .stat .val{font-size:25px;font-weight:800;margin-top:8px;letter-spacing:-.5px}.stat .sub{color:var(--mut);font-size:11.5px;margin-top:3px}
+  .dot{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-weight:800}
+  .sec-title{font-size:15px;font-weight:800;margin:24px 0 12px;letter-spacing:-.2px}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700}
+  .p-green{background:var(--green-soft);color:var(--green)}.p-amber{background:var(--warn-soft);color:var(--warn)}
+  .p-red{background:var(--red-soft);color:var(--red)}.p-gray{background:var(--line-2);color:var(--mut)}.p-teal{background:var(--teal-soft);color:var(--teal-d)}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);font-weight:700;padding:12px;border-bottom:1px solid var(--line)}
+  td{padding:12px;border-bottom:1px solid var(--line-2);font-size:13.5px;vertical-align:middle}
+  tr.click:hover td{background:#FAFBFB;cursor:pointer}
+  .btn{border:1px solid var(--teal);background:var(--teal);color:#fff;padding:9px 15px;border-radius:10px;font-weight:700;font-size:13px}
+  .btn:hover{background:var(--teal-d);border-color:var(--teal-d)}
+  .btn.ghost{background:#fff;color:var(--teal-d);border-color:var(--line)}.btn.ghost:hover{background:var(--line-2)}
+  .btn.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+  .btn.warn{background:var(--amber);border-color:var(--amber)}.btn.warn:hover{filter:brightness(.96)}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .inp,select.inp{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit;font-size:13px;color:var(--ink)}
+  .inp{min-width:180px}
+  .row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .muted{color:var(--mut)}
+  .chart{display:flex;align-items:flex-end;gap:18px;height:180px;padding:10px 4px 0}
+  .cgrp{flex:1;display:flex;justify-content:center}.cbar{width:34px;border-radius:8px 8px 0 0}
+  .clabel{text-align:center;font-size:11.5px;color:var(--mut);margin-top:8px;font-weight:600}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--mut);font-weight:600;margin-top:10px}
+  .lg{display:inline-flex;align-items:center;gap:6px}.sw{width:11px;height:11px;border-radius:3px}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+  .tabs button{background:none;border:none;padding:11px 14px;font-weight:700;color:var(--mut);border-bottom:2px solid transparent;font-size:13.5px}
+  .tabs button.on{color:var(--teal-d);border-bottom-color:var(--teal)}
+  .ovl{position:fixed;inset:0;background:rgba(15,30,28,.45);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+  .ovl.show{display:flex}
+  .modal{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:88vh;overflow:auto}
+  .modal .mh{padding:17px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2}
+  .modal .mh b{font-size:16px;font-weight:800}.modal .mb{padding:20px 22px}
+  .x{border:none;background:var(--line-2);width:30px;height:30px;border-radius:8px;font-size:16px;color:var(--mut)}
+  .drawer{margin-left:auto;height:100%;max-height:100vh;border-radius:0;max-width:620px}
+  .field{margin-bottom:13px}.field label{display:block;font-size:12px;font-weight:700;color:#41504f;margin-bottom:5px}
+  .field .inp{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .block-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--teal-d);margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line-2)}
+  .att{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line-2);gap:10px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{border:none;background:#fff;padding:6px 12px;font-weight:700;font-size:12px;color:var(--mut)}
+  .seg button.pres{background:var(--green-soft);color:var(--green)}.seg button.aus{background:var(--red-soft);color:var(--red)}
+  .drop{border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mut);font-size:12.5px;background:#FAFBFB}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--teal-d);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;font-size:13px;opacity:0;transition:.25s;z-index:80;max-width:80vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .quote{background:var(--teal-soft);border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;color:#243230}
+  .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13.5px;gap:12px}.kv b{font-weight:700}
+  .banner{background:var(--amber-soft);border:1px solid #F0D9B8;color:#7a4e15;border-radius:12px;padding:11px 15px;font-size:12.5px;font-weight:600;margin-bottom:18px}
+  .phone{max-width:400px;margin:0 auto;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 10px 40px rgba(15,60,58,.10)}
+  .phone .ph{background:var(--teal);color:#fff;padding:16px 18px}.phone .pb{padding:16px 18px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><div class="logo"></div><div><b>Fora da Caixa</b><small>Matriz — Fortaleza</small></div></div>
+    <nav class="nav" id="nav">
+      <a data-route="painel" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Painel</a>
+      <a data-route="participantes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M17 14.2c2 .5 3.5 2.3 3.5 4.8"/></svg>Participantes</a>
+      <a data-route="grupos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4.5" rx="1.2"/><rect x="3" y="10.5" width="18" height="4.5" rx="1.2"/><rect x="3" y="17" width="18" height="4.5" rx="1.2"/></svg>Grupos</a>
+      <a data-route="contratos"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 13l2 2 4-4"/></svg>Contratos</a>
+      <a data-route="cobranca"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/><path d="M2.5 10h19"/></svg>Cobrança</a>
+      <a data-route="financeiro"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Financeiro</a>
+      <a data-route="relatorio"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 13h7M9 17h7M9 9h3"/></svg>Relatório mensal</a>
+      <a data-route="portal"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>Portal do responsável</a>
+      <div class="nav-sec">Configurações</div>
+      <a data-route="planos"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>Planos</a>
+      <a data-route="categorias"><svg viewBox="0 0 24 24"><path d="M3 8l4-4h6l8 8-10 10L3 14z"/><circle cx="8" cy="9" r="1"/></svg>Categorias</a>
+      <a data-route="modelos"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Modelos (mensagens)</a>
+      <a data-route="usuarios"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></svg>Usuários e acessos</a>
+      <a data-route="locais"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-11a7 7 0 10-14 0c0 4.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Locais</a>
+    </nav>
+    <div class="side-foot">Protótipo navegável · dados de exemplo<br>Modelo para a desenvolvedora · jul/2026</div>
+  </aside>
+
+  <div class="main">
+    <div class="top"><h1 id="ptitle">Painel</h1>
+      <div class="who"><span>Administrador · Fora da Caixa</span><div class="av">A</div></div></div>
+    <div class="wrap" id="app"></div>
+  </div>
+</div>
+<div class="ovl" id="ovl"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const money=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const HOJE=3;
+
+const grupos=[
+  {id:1,nome:'Kids 2 T21',cat:'Kids',ter:'Jardel Bluhm',cap:10,ativa:true},
+  {id:2,nome:'Kids 3 T21',cat:'Kids',ter:'Jardel Bluhm',cap:10,ativa:true},
+  {id:3,nome:'Teens 1 A',cat:'Teens',ter:'Joana Vidal',cap:12,ativa:true},
+  {id:4,nome:'Jovens',cat:'Adultos',ter:'Joana Vidal',cap:12,ativa:true},
+  {id:5,nome:'Kids AHSD',cat:'Kids',ter:'Saulo Abreu',cap:12,ativa:true},
+  {id:6,nome:'Terapia do Fazer',cat:'Adultos',ter:'Saulo Abreu',cap:12,ativa:true},
+  {id:7,nome:'Idosos 70+',cat:'Idoso',ter:'—',cap:12,ativa:false},
+];
+let participantes=[
+  {id:1,nome:'Amira Azevedo Lopes Rocha',nasc:'2016-05-14',gid:3,plano:'Mensal R$250',ter:'Joana Vidal',status:'Ativo',contrato:'Pendente',anamnese:'Pendente',
+   resp:{nome:'Amira A. L. Rocha (mãe)',cpf:'055.453.493-24',par:'Mãe',email:'amira.resp@email.com',tel:'(85) 88148-044'},mens:250,venc:10,docs:['RG do responsável.pdf','Comprovante.pdf'],nfs:[{mes:'Fev/2026'},{mes:'Mar/2026'}]},
+  {id:2,nome:'Valentina (Ana Valentina I. de Lima)',nasc:'2018-03-10',gid:2,plano:'Mensal R$250',ter:'Jardel Bluhm',status:'Ativo',contrato:'Pendente',anamnese:'Não enviada',
+   resp:{nome:'Carla Inácio de Lima',cpf:'701.220.318-90',par:'Mãe',email:'carla.lima@email.com',tel:'(85) 99054-029'},mens:250,venc:5,docs:['Certidão.pdf'],nfs:[{mes:'Mar/2026'}]},
+  {id:3,nome:'Sophia Martins',nasc:'2011-03-10',gid:3,plano:'Família R$400',ter:'Joana Vidal',status:'Ativo',contrato:'Assinado',anamnese:'Concluída',
+   resp:{nome:'Roberta Martins',cpf:'233.981.740-11',par:'Mãe',email:'roberta.m@email.com',tel:'(85) 98871-2210'},mens:400,venc:10,docs:['RG.pdf','Contrato assinado.pdf','Laudo.pdf'],nfs:[{mes:'Jan/2026'},{mes:'Fev/2026'},{mes:'Mar/2026'}]},
+  {id:4,nome:'Mateus Teixeira Macedo Ferraz',nasc:'2017-03-10',gid:2,plano:'Mensal R$250',ter:'Jardel Bluhm',status:'Ativo',contrato:'Assinado',anamnese:'Concluída',
+   resp:{nome:'Paulo Ferraz',cpf:'900.114.556-08',par:'Pai',email:'paulo.ferraz@email.com',tel:'(85) 99640-1188'},mens:250,venc:15,docs:['RG.pdf','Contrato assinado.pdf'],nfs:[{mes:'Mar/2026'}]},
+  {id:5,nome:'Lucas Andrade',nasc:'2010-06-24',gid:3,plano:'Mensal R$250',ter:'Joana Vidal',status:'Ativo',contrato:'Pendente',anamnese:'Pendente',
+   resp:{nome:'Marina Andrade',cpf:'411.702.980-55',par:'Mãe',email:'marina.a@email.com',tel:'(85) 99510-7788'},mens:250,venc:5,docs:[],nfs:[]},
+  {id:6,nome:'Lia Barros',nasc:'2019-05-11',gid:1,plano:'Mensal R$500',ter:'Jardel Bluhm',status:'Ativo',contrato:'Assinado',anamnese:'Concluída',
+   resp:{nome:'Karla Barros de Vasconcelos',cpf:'657.798.863-34',par:'Mãe',email:'karla.b@email.com',tel:'(85) 99820-3311'},mens:500,venc:10,docs:['RG.pdf','Contrato assinado.pdf'],nfs:[{mes:'Fev/2026'},{mes:'Mar/2026'}]},
+  {id:7,nome:'Nanda Souza',nasc:'2016-05-20',gid:2,plano:'Mensal R$250',ter:'Jardel Bluhm',status:'Ativo',contrato:'Enviado',anamnese:'Não enviada',
+   resp:{nome:'Ludiana Carla Braga',cpf:'458.372.523-04',par:'Mãe',email:'ludiana.b@email.com',tel:'(85) 99432-1200'},mens:250,venc:20,docs:['Comprovante.pdf'],nfs:[]},
+  {id:8,nome:'André Lopes Custódio Costa',nasc:'2014-08-02',gid:4,plano:'Mensal R$250',ter:'Joana Vidal',status:'Ativo',contrato:'Pendente',anamnese:'Pendente',
+   resp:{nome:'Sônia Custódio',cpf:'322.870.114-70',par:'Mãe',email:'sonia.c@email.com',tel:'(85) 99118-4402'},mens:250,venc:15,docs:[],nfs:[]},
+];
+let presenca={};
+const esperaGrupo={1:['Heitor Nunes (desde 12/06)','Cecília Rocha (desde 20/06)'],2:['Bento Alves (desde 28/06)']};
+const aniversariantes=[{nome:'Rodrigo',grupo:'Terapia do Fazer',resp:'Sr. Rodrigo'},{nome:'Cauã Menezes',grupo:'Kids 2 T21',resp:'mãe do Cauã'}];
+let mensalidades=participantes.map((p,i)=>({pid:p.id,nome:p.nome,valor:p.mens,venc:'2026-03-'+String(p.venc).padStart(2,'0'),status:i%4===0?'Atrasada':(i%3===0?'Paga':'A vencer')}));
+let avulsas=[{nome:'Sophia Martins',desc:'Avaliação inicial',valor:180,data:'02/03'},{nome:'Lia Barros',desc:'Material de atividade',valor:60,data:'11/03'}];
+const transacoes=[
+  {data:'16/03',desc:'Recebimento PIX — Ludiana Carla Braga',cat:'Receita',sub:'Mensalidade',val:550},
+  {data:'13/03',desc:'Recebimento PIX — Karla Barros',cat:'Receita',sub:'Mensalidade',val:850},
+  {data:'03/03',desc:'Recebimento PIX — Marcos B. A.',cat:'Receita',sub:'Avaliação',val:900},
+  {data:'16/03',desc:'Liquidação boleto — Marcelo Poli (aluguel)',cat:'Despesa',sub:'Aluguel',val:-2000},
+  {data:'09/03',desc:'Pagamento PIX — Natasha Gomes (repasse)',cat:'Despesa',sub:'Repasse terapeuta',val:-5852},
+  {data:'16/03',desc:'Pagamento PIX — Sarah M. Cavalcante',cat:'Despesa',sub:'Salário',val:-1600},
+  {data:'16/03',desc:'Débito convênios — PMFORTA',cat:'Despesa',sub:'Taxa bancária',val:-143.79},
+  {data:'16/03',desc:'Pagamento PIX — Claro',cat:'Despesa',sub:'Internet/Telefone',val:-77.61},
+  {data:'13/03',desc:'Pagamento — Biodança Espaço',cat:'Despesa',sub:'Fornecedor',val:-1227},
+];
+const aReceber=[{venc:'05/04',quem:'Valentina — mensalidade Abr',val:250},{venc:'10/04',quem:'Sophia — mensalidade Abr',val:400},{venc:'10/04',quem:'Lia — mensalidade Abr',val:500},{venc:'15/04',quem:'Mateus — mensalidade Abr',val:250}];
+const aPagar=[{venc:'05/04',quem:'Aluguel — Espaço Viver',val:2000},{venc:'05/04',quem:'Repasse terapeutas (Mar)',val:9800},{venc:'10/04',quem:'Energia — Ligy',val:640}];
+const planos=[['Anual','Anual',6000,1,'—'],['Família','Mensal',400,1,'—'],['Mensal','Mensal',250,1,4],['Mensal Plus','Mensal',500,1,'—'],['Semestral','Semestral',1200,1,4]];
+const catGrupo=['Kids','Teens','Adultos','Idoso','Jovens'];
+const catFin={Receita:['Mensalidade','Avaliação','Material'],Despesa:['Aluguel','Repasse terapeuta','Salário','Fornecedor','Energia','Internet/Telefone','Taxa bancária','Impostos','Outros']};
+const usuarios=[['Administrador','admin@foradacaixa.com','Super Admin'],['Dr. Maria Silva','terapeuta@foradacaixa.com','Terapeuta'],['Financeiro Karisa','financeiro@foradacaixa.com','Financeiro'],['Jardel Bluhm','jardelbluhm@gmail.com','Terapeuta'],['Joana Vidal','joanapsi@gmail.com','Terapeuta'],['Karisa','recepcao@foradacaixa.com','Recepcionista']];
+const locais=[['Ateliê Terapêutico','—'],['Casa Rotativo','—'],['Espaço Viver','Rua Silva Paulet 1325, Aldeota']];
+const modelos=[
+  ['Boas-vindas','E-mail / WhatsApp','Olá, {responsavel}! Seja bem-vindo(a) ao Fora da Caixa. O(a) {participante} agora faz parte do grupo {grupo}. Qualquer dúvida, estamos à disposição! 💙'],
+  ['Lembrete de vencimento','WhatsApp / E-mail','Olá, {responsavel}! Passando para lembrar que a mensalidade do(a) {participante}, referente a {mes}, vence dia {vencimento}, no valor de {valor}. Pague pelo link (PIX/boleto) e nos envie o comprovante. 💙'],
+  ['Aviso de atraso','WhatsApp / E-mail','Olá, {responsavel}! A mensalidade do(a) {participante} referente a {mes} ({valor}) está em aberto. Se já pagou, desconsidere e envie o comprovante. Caso contrário, use o link de pagamento. 💙'],
+  ['Confirmação de pagamento','WhatsApp / E-mail','Recebemos o pagamento da mensalidade do(a) {participante} referente a {mes}. Obrigada! Equipe Fora da Caixa 💙'],
+  ['Aniversário','WhatsApp','🎉 Feliz aniversário ao(à) {participante}! Toda a equipe do Fora da Caixa deseja um dia cheio de alegria. Um abraço carinhoso! 💙🎈'],
+  ['Contrato','Documento','[Modelo de contrato de prestação de serviços, preenchido automaticamente com os dados do participante e do responsável, pronto para assinatura digital.]'],
+];
+
+const state={route:'painel',pTab:'dados',pAtual:null,gAtual:null,fTab:'trans',cTab:'mens',fCat:'',pBusca:'',pStatus:'',pGrupo:'',pContrato:''};
+const titulos={painel:'Painel',participantes:'Participantes',grupos:'Grupos',contratos:'Contratos',cobranca:'Cobrança',financeiro:'Financeiro',relatorio:'Relatório mensal',portal:'Portal do responsável',planos:'Planos',categorias:'Categorias',modelos:'Modelos de mensagem',usuarios:'Usuários e acessos',locais:'Locais de atendimento'};
+const nomeGrupo=id=>{const g=grupos.find(x=>x.id===id);return g?g.nome:'—';};
+const idade=n=>Math.floor((Date.now()-new Date(n))/(365.25*864e5));
+const ocup=gid=>participantes.filter(p=>p.gid===gid).length;
+const pillContrato=c=>c==='Assinado'?'p-green':(c==='Enviado'?'p-teal':'p-amber');
+
+/* ------ telas ------ */
+function vPainel(){
+  const card=(l,v,s,c,i)=>`<div class="card stat"><div class="lbl">${l}<span class="dot" style="background:${c}1a;color:${c}">${i}</span></div><div class="val">${v}</div>${s?`<div class="sub">${s}</div>`:''}</div>`;
+  const aVencer=mensalidades.filter(m=>m.status==='A vencer').length,inad=mensalidades.filter(m=>m.status==='Atrasada').length,pagas=mensalidades.filter(m=>m.status==='Paga').length,pend=participantes.filter(p=>p.contrato!=='Assinado').length;
+  const ani=aniversariantes.map(a=>`<div class="att"><div><b>${a.nome}</b> <span class="pill p-teal">${a.grupo}</span><div class="muted" style="font-size:12px">Hoje · avisar ${a.resp}</div></div><button class="btn sm" data-msg="aniver" data-nome="${a.nome}">Ver mensagem</button></div>`).join('');
+  return `<div class="grid cards">
+      ${card('Participantes ativos',participantes.length,'','#17726A','♦')}
+      ${card('Grupos ativos',grupos.filter(g=>g.ativa).length,'','#3B6FB0','▦')}
+      ${card('Receitas (mês)',money(79477),'','#2E7D32','$')}
+      ${card('Mensalidades a vencer',aVencer,'','#B26A00','⏱')}</div>
+    <div class="grid cards" style="margin-top:16px">
+      ${card('Pagas no mês',pagas,'de '+mensalidades.length+' mensalidades','#2E7D32','✓')}
+      ${card('Inadimplentes',inad,'','#C0392B','!')}
+      ${card('Contratos pendentes',pend,'','#B26A00','▤')}
+      ${card('Anamnese pendente',participantes.filter(p=>p.anamnese!=='Concluída').length,'','#7A4FB0','◷')}</div>
+    <div class="sec-title">🎂 Aniversariantes de hoje</div>
+    <div class="card">${ani}</div>`;
+}
+function vParticipantes(){
+  const gopts=grupos.map(g=>`<option value="${g.id}" ${state.pGrupo==g.id?'selected':''}>${g.nome}</option>`).join('');
+  let list=participantes.filter(p=>{
+    if(state.pBusca&&!(p.nome+p.resp.nome).toLowerCase().includes(state.pBusca.toLowerCase()))return false;
+    if(state.pStatus&&p.status!==state.pStatus)return false;
+    if(state.pGrupo&&p.gid!=state.pGrupo)return false;
+    if(state.pContrato&&p.contrato!==state.pContrato)return false;return true;});
+  const rows=list.map(p=>`<tr class="click" data-part="${p.id}">
+    <td><b>${p.nome}</b><div class="muted" style="font-size:12px">Resp.: ${p.resp.nome}</div></td>
+    <td>${idade(p.nasc)} anos</td><td><span class="pill p-teal">${nomeGrupo(p.gid)}</span></td><td>${p.plano}</td>
+    <td><span class="pill ${pillContrato(p.contrato)}">${p.contrato}</span></td>
+    <td><span class="pill ${p.anamnese==='Concluída'?'p-green':'p-amber'}">${p.anamnese}</span></td>
+    <td><span class="pill ${p.status==='Ativo'?'p-green':'p-gray'}">${p.status}</span></td></tr>`).join('');
+  return `<div class="bar">
+      <input class="inp" id="fBusca" placeholder="Buscar nome ou responsável…" value="${state.pBusca}">
+      <select class="inp" id="fStatus"><option value="">Status</option><option ${state.pStatus==='Ativo'?'selected':''}>Ativo</option><option ${state.pStatus==='Inativo'?'selected':''}>Inativo</option></select>
+      <select class="inp" id="fGrupo"><option value="">Todos os grupos</option>${gopts}</select>
+      <select class="inp" id="fContrato"><option value="">Contrato</option><option ${state.pContrato==='Pendente'?'selected':''}>Pendente</option><option ${state.pContrato==='Enviado'?'selected':''}>Enviado</option><option ${state.pContrato==='Assinado'?'selected':''}>Assinado</option></select>
+      <div style="margin-left:auto;display:flex;gap:8px"><button class="btn ghost" data-toast="Link da ficha de inscrição copiado">Enviar ficha de inscrição</button><button class="btn" data-new="part">+ Novo participante</button></div></div>
+    <div class="card" style="padding:4px 6px"><table><thead><tr><th>Nome</th><th>Idade</th><th>Grupo</th><th>Plano</th><th>Contrato</th><th>Anamnese</th><th>Status</th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="7" class="muted" style="padding:22px">Nenhum participante encontrado.</td></tr>'}</tbody></table></div>`;
+}
+function vGrupos(){
+  const rows=grupos.map(g=>`<tr class="click" data-grupo="${g.id}"><td><b>${g.nome}</b></td><td><span class="pill p-teal">${g.cat}</span></td><td>${g.ter}</td><td>${ocup(g.id)}/${g.cap}</td><td><span class="pill ${g.ativa?'p-green':'p-gray'}">${g.ativa?'Ativa':'Inativa'}</span></td></tr>`).join('');
+  return `<div class="bar"><div class="muted">Clique num grupo para fazer a <b>chamada (presença)</b> e ver a <b>lista de espera</b>.</div><div style="margin-left:auto"><button class="btn" data-toast="Novo grupo (protótipo)">+ Novo grupo</button></div></div>
+    <div class="card" style="padding:4px 6px"><table><thead><tr><th>Nome</th><th>Categoria</th><th>Terapeuta</th><th>Vagas</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function vContratos(){
+  const rows=participantes.map(p=>{
+    const a=p.contrato==='Pendente'?`<button class="btn sm" data-ctr-gen="${p.id}">Gerar e enviar</button>`
+      :p.contrato==='Enviado'?`<button class="btn sm ghost" data-toast="Contrato reenviado">Reenviar</button> <button class="btn sm" data-ctr-sign="${p.id}">Marcar assinado</button>`
+      :`<span class="muted" style="font-size:12px">Assinado ✓ &nbsp;·&nbsp; <a data-toast="Abrindo PDF (protótipo)" style="color:var(--teal);font-weight:700;cursor:pointer">ver PDF</a></span>`;
+    return `<tr><td><b>${p.nome}</b><div class="muted" style="font-size:12px">${p.resp.nome}</div></td><td>${p.plano}</td><td><span class="pill ${pillContrato(p.contrato)}">${p.contrato}</span></td><td style="text-align:right">${a}</td></tr>`;
+  }).join('');
+  return `<div class="banner">Gere o contrato a partir do modelo (já preenchido com os dados do participante) e envie para <b>assinatura digital</b> dos pais. Elimina os contratos pendentes.</div>
+    <div class="card" style="padding:4px 6px"><table><thead><tr><th>Participante</th><th>Plano</th><th>Contrato</th><th style="text-align:right">Ação</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function vCobranca(){
+  let body='';
+  if(state.cTab==='mens'){
+    const rows=mensalidades.map(m=>{
+      const cls=m.status==='Paga'?'p-green':(m.status==='Atrasada'?'p-red':'p-amber');
+      const acts=m.status==='Paga'?'<span class="muted" style="font-size:12px">Recebido ✓ · confirmação enviada</span>'
+        :`<button class="btn sm" data-baixa="${m.pid}">Registrar pagamento</button> <button class="btn sm ghost" data-msg="cobranca" data-nome="${m.nome}" data-st="${m.status}">Lembrete</button> <button class="btn sm ghost" data-toast="Link de pagamento (PIX/boleto) copiado">Link</button>`;
+      return `<tr><td><b>${m.nome}</b></td><td>${m.venc.split('-').reverse().join('/')}</td><td>${money(m.valor)}</td><td><span class="pill ${cls}">${m.status}</span></td><td style="text-align:right">${acts}</td></tr>`;}).join('');
+    body=`<div class="card" style="padding:4px 6px"><table><thead><tr><th>Participante</th><th>Vencimento</th><th>Valor</th><th>Status</th><th style="text-align:right">Ações</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  } else {
+    const rows=avulsas.map(a=>`<tr><td>${a.data}</td><td><b>${a.nome}</b></td><td>${a.desc}</td><td style="text-align:right;font-weight:700">${money(a.valor)}</td></tr>`).join('');
+    body=`<div class="bar"><div style="margin-left:auto"><button class="btn" data-new="avulsa">+ Nova cobrança avulsa</button></div></div>
+      <div class="card" style="padding:4px 6px"><table><thead><tr><th>Data</th><th>Participante</th><th>Descrição</th><th style="text-align:right">Valor</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="muted" style="padding:18px">Sem cobranças avulsas.</td></tr>'}</tbody></table></div>`;
+  }
+  return `<div class="banner">Régua de cobrança ativa · lembretes automáticos (WhatsApp/e-mail) — 3 dias antes, no vencimento e 3 / 7 dias em atraso · link de pagamento PIX/boleto · confirmação automática ao pagar.</div>
+    <div class="row-between"><div class="tabs" style="margin:0;border:none"><button class="${state.cTab==='mens'?'on':''}" data-ctab="mens">Mensalidades (Mar/2026)</button><button class="${state.cTab==='avul'?'on':''}" data-ctab="avul">Cobranças avulsas</button></div><button class="btn ghost sm" data-regua="1">Configurar régua</button></div>
+    <div style="margin-top:14px">${body}</div>`;
+}
+function vFinanceiro(){
+  const ent=28315,sai=21985;
+  const chart=[['Fev/26',26800,22100],['Mar/26',ent,sai]].map(m=>`<div class="cgrp"><div style="display:flex;gap:8px;align-items:flex-end"><div class="cbar" style="height:${m[1]/170}px;background:#2E7D32"></div><div class="cbar" style="height:${m[2]/170}px;background:#C0392B"></div></div></div>`).join('');
+  const clabels=['Fev/26','Mar/26'].map(l=>`<div style="flex:1"><div class="clabel">${l}</div></div>`).join('');
+  const catopt=['','Receita','Despesa'].map(c=>`<option value="${c}" ${state.fCat===c?'selected':''}>${c||'Todas as categorias'}</option>`).join('');
+  let tx=transacoes.filter(t=>!state.fCat||t.cat===state.fCat);
+  const trows=tx.map(t=>`<tr><td>${t.data}</td><td>${t.desc}</td><td><span class="pill ${t.cat==='Receita'?'p-green':'p-red'}">${t.cat}</span></td><td><span class="pill p-gray">${t.sub}</span></td><td style="text-align:right;font-weight:700;color:${t.val<0?'#C0392B':'#2E7D32'}">${money(t.val)}</td></tr>`).join('');
+  const rrows=aReceber.map(r=>`<tr><td>${r.venc}</td><td>${r.quem}</td><td style="text-align:right;font-weight:700;color:#2E7D32">${money(r.val)}</td></tr>`).join('');
+  const prows=aPagar.map(r=>`<tr><td>${r.venc}</td><td>${r.quem}</td><td style="text-align:right;font-weight:700;color:#C0392B">${money(-r.val)}</td></tr>`).join('');
+  let body;
+  if(state.fTab==='trans') body=`<div class="bar"><select class="inp" id="fCat">${catopt}</select><span class="muted">Filtro por categoria e subcategoria</span></div><div class="card" style="padding:4px 6px"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Subcategoria</th><th style="text-align:right">Valor</th></tr></thead><tbody>${trows}</tbody></table></div>`;
+  else if(state.fTab==='rec') body=`<div class="card" style="padding:4px 6px"><table><thead><tr><th>Vencimento</th><th>Descrição</th><th style="text-align:right">Valor</th></tr></thead><tbody>${rrows}</tbody></table></div>`;
+  else body=`<div class="card" style="padding:4px 6px"><table><thead><tr><th>Vencimento</th><th>Descrição</th><th style="text-align:right">Valor</th></tr></thead><tbody>${prows}</tbody></table></div>`;
+  return `<div class="row-between" style="margin-bottom:16px"><div></div><div style="display:flex;gap:8px"><button class="btn ghost sm" data-toast="Importando extrato bancário…">Importar extrato</button><button class="btn ghost sm" data-toast="Conciliação bancária (protótipo)">Conciliação</button></div></div>
+    <div class="grid cards" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card stat"><div class="lbl">Entradas — Mar/2026</div><div class="val" style="color:#2E7D32">${money(ent)}</div><div class="sub">+6% vs mês anterior</div></div>
+      <div class="card stat"><div class="lbl">Saídas — Mar/2026</div><div class="val" style="color:#C0392B">${money(sai)}</div><div class="sub">−1% vs mês anterior</div></div>
+      <div class="card stat"><div class="lbl">Saldo — Mar/2026</div><div class="val">${money(ent-sai)}</div><div class="sub">positivo</div></div></div>
+    <div class="card" style="margin-top:16px"><b>Receitas vs Despesas por mês</b><div class="chart">${chart}</div><div style="display:flex">${clabels}</div><div class="legend"><span class="lg"><span class="sw" style="background:#2E7D32"></span>Entradas</span><span class="lg"><span class="sw" style="background:#C0392B"></span>Saídas</span></div></div>
+    <div class="tabs" style="margin-top:22px"><button class="${state.fTab==='trans'?'on':''}" data-ftab="trans">Últimas transações</button><button class="${state.fTab==='rec'?'on':''}" data-ftab="rec">Contas a receber</button><button class="${state.fTab==='pag'?'on':''}" data-ftab="pag">Contas a pagar</button></div>${body}`;
+}
+function vRelatorio(){
+  const receitas=[['Mensalidades',22400],['Avaliações',3600],['Materiais',900]];
+  const despesas=[['Repasse terapeutas',9800],['Aluguel',2000],['Salários',6400],['Fornecedores',1227],['Taxas/serviços',920]];
+  const totR=receitas.reduce((s,x)=>s+x[1],0),totD=despesas.reduce((s,x)=>s+x[1],0);
+  const linha=a=>`<div class="kv"><span>${a[0]}</span><b>${money(a[1])}</b></div>`;
+  const porGrupo=[['Kids 2 T21',3600],['Kids 3 T21',3100],['Teens 1 A',2400],['Jovens',1500]].map(g=>`<div class="kv"><span>${g[0]}</span><b>${money(g[1])}</b></div>`).join('');
+  return `<div class="bar"><select class="inp"><option>Março / 2026</option><option>Fevereiro / 2026</option></select><div style="margin-left:auto;display:flex;gap:8px"><button class="btn ghost" data-toast="Exportando PDF…">Exportar PDF</button><button class="btn" data-toast="Exportando Excel…">Exportar Excel</button></div></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card"><b style="color:#2E7D32">Entradas por categoria</b><div style="margin-top:10px">${receitas.map(linha).join('')}<div class="kv" style="border:none"><b>Total</b><b style="color:#2E7D32">${money(totR)}</b></div></div></div>
+      <div class="card"><b style="color:#C0392B">Saídas por categoria</b><div style="margin-top:10px">${despesas.map(linha).join('')}<div class="kv" style="border:none"><b>Total</b><b style="color:#C0392B">${money(totD)}</b></div></div></div></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center"><div class="muted" style="font-weight:600">Resultado do mês</div><div style="font-size:30px;font-weight:800;color:${totR-totD>=0?'#2E7D32':'#C0392B'}">${money(totR-totD)}</div><div class="muted" style="font-size:12px">Entradas ${money(totR)} − Saídas ${money(totD)} · +4% vs Fev</div></div>
+      <div class="card"><b>Faturamento por grupo</b><div style="margin-top:10px">${porGrupo}</div></div></div>`;
+}
+function vPortal(){
+  return `<div class="banner">Prévia do <b>portal do responsável</b> — é o que o pai/mãe vê ao acessar com login (site ou app). Aqui ele acompanha mensalidades, paga, baixa recibo/nota fiscal e recebe avisos.</div>
+    <div class="phone">
+      <div class="ph"><div style="font-weight:800;font-size:16px">Olá, Roberta 👋</div><div style="opacity:.85;font-size:12.5px">Responsável de Sophia Martins · Grupo Teens 1 A</div></div>
+      <div class="pb">
+        <div class="card" style="border-color:#F0D9B8;background:#FFFDF9"><div class="row-between"><div><div class="muted" style="font-size:12px">Mensalidade de Março</div><div style="font-size:20px;font-weight:800">${money(400)}</div><div class="muted" style="font-size:12px">vence 10/03</div></div><button class="btn" data-toast="Abrindo pagamento (PIX/boleto)">Pagar agora</button></div></div>
+        <div class="block-title">Histórico</div>
+        <div class="att"><span>🧾 Nota fiscal — Fev/2026</span><span class="muted" style="font-size:12px;cursor:pointer" >baixar</span></div>
+        <div class="att"><span>✅ Mensalidade Fev/2026</span><span class="pill p-green">paga</span></div>
+        <div class="att"><span>📄 Contrato assinado</span><span class="muted" style="font-size:12px">ver</span></div>
+        <div class="block-title">Avisos</div>
+        <div class="att"><span>Reunião de pais — 20/03 às 18h</span></div>
+      </div>
+    </div>`;
+}
+function vPlanos(){
+  const rows=planos.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${money(p[2])}</td><td>${p[3]}</td><td>${p[4]}</td><td><span class="pill p-green">Ativo</span></td></tr>`).join('');
+  return `<div class="bar"><div style="margin-left:auto"><button class="btn" data-toast="Novo plano (protótipo)">+ Novo plano</button></div></div><div class="card" style="padding:4px 6px"><table><thead><tr><th>Nome</th><th>Ciclo</th><th>Preço</th><th>Sessões/sem</th><th>Sessões/mês</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function vCategorias(){
+  const g=catGrupo.map(c=>`<div class="att"><span>${c}</span><span class="muted" style="font-size:12px">editar</span></div>`).join('');
+  const f=Object.entries(catFin).map(([k,v])=>`<div class="kv"><b>${k}</b><span class="muted" style="font-size:12px;text-align:right">${v.join(' · ')}</span></div>`).join('');
+  return `<div class="grid" style="grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card"><b>Categorias de grupo</b><div style="margin-top:8px">${g}</div></div>
+    <div class="card"><b>Categorias e subcategorias do financeiro</b><div style="margin-top:8px">${f}</div><div class="muted" style="font-size:12px;margin-top:8px">Usadas para classificar entradas e saídas e filtrar os relatórios.</div></div></div>`;
+}
+function vModelos(){
+  const rows=modelos.map((m,i)=>`<tr class="click" data-modelo="${i}"><td><b>${m[0]}</b></td><td><span class="pill p-teal">${m[1]}</span></td><td class="muted" style="font-size:12.5px">${m[2].slice(0,70)}…</td><td style="text-align:right"><span class="muted" style="font-size:12px">editar</span></td></tr>`).join('');
+  return `<div class="bar"><div class="muted">Biblioteca de modelos reutilizáveis em todo o sistema. Clique para ver/editar.</div><div style="margin-left:auto"><button class="btn" data-toast="Novo modelo (protótipo)">+ Novo modelo</button></div></div>
+    <div class="card" style="padding:4px 6px"><table><thead><tr><th>Modelo</th><th>Tipo</th><th>Prévia</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function vUsuarios(){
+  const rows=usuarios.map(u=>`<tr><td><b>${u[0]}</b></td><td class="muted">${u[1]}</td><td><span class="pill ${u[2]==='Super Admin'?'p-teal':(u[2]==='Terapeuta'?'p-green':(u[2]==='Financeiro'?'p-amber':'p-gray'))}">${u[2]}</span></td><td><span class="pill p-green">Ativo</span></td></tr>`).join('');
+  return `<div class="banner">Acessos por perfil: o <b>terapeuta</b> vê a parte clínica, o <b>financeiro</b> vê o dinheiro e a <b>recepção</b> vê o cadastro — cada um no seu acesso (protege o sigilo).</div>
+    <div class="bar"><div style="margin-left:auto"><button class="btn" data-toast="Novo usuário (protótipo)">+ Novo usuário</button></div></div>
+    <div class="card" style="padding:4px 6px"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function vLocais(){
+  const rows=locais.map(l=>`<tr><td><b>${l[0]}</b></td><td class="muted">${l[1]}</td><td style="text-align:right"><span class="muted" style="font-size:12px">editar</span></td></tr>`).join('');
+  return `<div class="bar"><div style="margin-left:auto"><button class="btn" data-toast="Novo local (protótipo)">+ Novo local</button></div></div><div class="card" style="padding:4px 6px"><table><thead><tr><th>Nome</th><th>Endereço</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+/* ------ modais ------ */
+function openModal(h,d){const m=document.getElementById('modal');m.className='modal'+(d?' drawer':'');m.innerHTML=h;document.getElementById('ovl').classList.add('show');}
+function closeModal(){document.getElementById('ovl').classList.remove('show');}
+function modalNovoPart(){openModal(`<div class="mh"><b>Novo participante</b><button class="x" data-close>×</button></div><div class="mb">
+    <div class="block-title">Dados do participante</div>
+    <div class="two"><div class="field"><label>Nome completo</label><input class="inp"></div><div class="field"><label>Data de nascimento</label><input class="inp" type="date"></div></div>
+    <div class="two"><div class="field"><label>Grupo</label><select class="inp">${grupos.map(g=>`<option>${g.nome}</option>`).join('')}</select></div><div class="field"><label>Plano</label><select class="inp">${planos.map(p=>`<option>${p[0]} — ${money(p[2])}</option>`).join('')}</select></div></div>
+    <div class="block-title">Responsável financeiro</div>
+    <div class="two"><div class="field"><label>Nome</label><input class="inp"></div><div class="field"><label>Parentesco</label><input class="inp" placeholder="Mãe / Pai / …"></div></div>
+    <div class="two"><div class="field"><label>E-mail</label><input class="inp" type="email"></div><div class="field"><label>WhatsApp</label><input class="inp"></div></div>
+    <div class="field"><label>2º responsável (opcional)</label><input class="inp" placeholder="Nome do 2º responsável"></div>
+    <div class="block-title">Documentos e contrato</div><div class="drop">Anexar RG/CPF, comprovante, laudos e contrato assinado</div>
+    <div class="field" style="margin-top:14px"><label><input type="checkbox" checked> Consentimento LGPD do responsável (art. 14) registrado</label></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-close>Cancelar</button><button class="btn" data-toast="Participante cadastrado (protótipo)" data-close>Salvar participante</button></div></div>`);}
+function modalAvulsa(){openModal(`<div class="mh"><b>Nova cobrança avulsa</b><button class="x" data-close>×</button></div><div class="mb">
+    <div class="field"><label>Participante</label><select class="inp">${participantes.map(p=>`<option>${p.nome}</option>`).join('')}</select></div>
+    <div class="field"><label>Descrição</label><input class="inp" placeholder="Avaliação, material, sessão extra…"></div>
+    <div class="two"><div class="field"><label>Valor</label><input class="inp" placeholder="R$"></div><div class="field"><label>Vencimento</label><input class="inp" type="date"></div></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" data-close>Cancelar</button><button class="btn" data-toast="Cobrança avulsa criada (protótipo)" data-close>Criar cobrança</button></div></div>`);}
+function drawerPart(id){const p=participantes.find(x=>x.id===id);if(!p)return;state.pAtual=id;const t=state.pTab;
+  const tab=(k,l)=>`<button class="${t===k?'on':''}" data-ptab="${k}">${l}</button>`;let body='';
+  if(t==='dados')body=`<div class="kv"><span>Idade</span><b>${idade(p.nasc)} anos</b></div><div class="kv"><span>Grupo</span><b>${nomeGrupo(p.gid)} · ${p.ter}</b></div><div class="kv"><span>Plano</span><b>${p.plano} · vence dia ${p.venc}</b></div><div class="kv"><span>Status</span><b>${p.status}</b></div>
+    <div class="block-title">Responsável</div><div class="kv"><span>${p.resp.par}</span><b>${p.resp.nome}</b></div><div class="kv"><span>CPF</span><b>${p.resp.cpf}</b></div><div class="kv"><span>E-mail</span><b>${p.resp.email}</b></div><div class="kv"><span>WhatsApp</span><b>${p.resp.tel}</b></div>`;
+  else if(t==='docs')body=`<div class="drop" style="margin-bottom:12px">+ Anexar documento (RG, CPF, laudo, comprovante)</div>`+(p.docs.length?p.docs.map(d=>`<div class="att"><span>📎 ${d}</span><span class="muted" style="font-size:12px">baixar</span></div>`).join(''):'<div class="muted">Nenhum documento anexado.</div>');
+  else if(t==='nf')body=`<div class="drop" style="margin-bottom:12px">+ Anexar nota fiscal do mês</div>`+(p.nfs.length?p.nfs.map(n=>`<div class="att"><span>🧾 NF ${n.mes}</span><span class="muted" style="font-size:12px">ver PDF</span></div>`).join(''):'<div class="muted">Nenhuma nota fiscal anexada.</div>');
+  else if(t==='ctr'){const a=p.contrato==='Pendente'?`<button class="btn" data-ctr-gen="${p.id}">Gerar e enviar para assinatura</button>`:p.contrato==='Enviado'?`<button class="btn" data-ctr-sign="${p.id}">Marcar como assinado</button>`:`<span class="pill p-green">Assinado ✓</span> <button class="btn sm ghost" data-toast="Abrindo PDF (protótipo)">Ver PDF</button>`;
+    body=`<div class="kv"><span>Situação</span><b><span class="pill ${pillContrato(p.contrato)}">${p.contrato}</span></b></div><div class="muted" style="margin:12px 0">Contrato gerado do modelo, preenchido com os dados de ${p.nome} e ${p.resp.nome}.</div>${a}`;}
+  else if(t==='ana')body=`<div class="kv"><span>Anamnese</span><b><span class="pill ${p.anamnese==='Concluída'?'p-green':'p-amber'}">${p.anamnese}</span></b></div><div class="muted" style="margin:12px 0">Ficha clínica de entrada. Acesso restrito ao terapeuta.</div>${p.anamnese==='Concluída'?'<button class="btn ghost" data-toast="Abrindo respostas (acesso do terapeuta)">Ver respostas</button>':'<button class="btn" data-toast="Link da anamnese enviado ao responsável">Enviar anamnese</button>'}`;
+  else body=`<div class="kv"><span>Mensalidade</span><b>${money(p.mens)}</b></div><div class="kv"><span>Vencimento</span><b>Dia ${p.venc}</b></div><div class="kv"><span>Março/2026</span><b>${(mensalidades.find(m=>m.pid===p.id)||{}).status||'—'}</b></div><div class="kv"><span>Notas fiscais</span><b>${p.nfs.length} anexada(s)</b></div>`;
+  openModal(`<div class="mh"><b>${p.nome}</b><button class="x" data-close>×</button></div><div style="padding:0 22px"><div class="tabs">${tab('dados','Dados')}${tab('docs','Documentos')}${tab('nf','Notas fiscais')}${tab('ctr','Contrato')}${tab('ana','Anamnese')}${tab('fin','Financeiro')}</div></div><div class="mb" style="padding-top:4px">${body}</div>`,true);}
+function drawerGrupo(id){const g=grupos.find(x=>x.id===id);if(!g)return;state.gAtual=id;
+  const membros=participantes.filter(p=>p.gid===id);
+  const rows=membros.map(p=>{const k=id+'_'+p.id,v=presenca[k];return `<div class="att"><b>${p.nome}</b><div class="seg"><button class="${v==='pres'?'pres':''}" data-pres="${k}">Presente</button><button class="${v==='aus'?'aus':''}" data-aus="${k}">Falta</button></div></div>`;}).join('');
+  const espera=esperaGrupo[id]||[];
+  openModal(`<div class="mh"><b>${g.nome}</b><button class="x" data-close>×</button></div><div class="mb"><div class="muted" style="margin-bottom:4px">${g.cat} · ${g.ter} · ${ocup(id)}/${g.cap} vagas</div>
+    <div class="block-title">Chamada de hoje</div>${rows||'<div class="muted">Sem participantes.</div>'}
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" data-toast="Chamada salva" data-close>Salvar chamada</button></div>
+    <div class="block-title">Lista de espera ${espera.length?'('+espera.length+')':''}</div>${espera.length?espera.map(e=>`<div class="att"><span>${e}</span><button class="btn sm ghost" data-toast="Chamado para vaga (protótipo)">Chamar</button></div>`).join(''):'<div class="muted">Sem lista de espera.</div>'}</div>`,true);}
+function modalMsg(kind,nome,st){let txt;
+  if(kind==='aniver')txt=`🎉 Hoje é dia de festa!\nToda a equipe do Fora da Caixa deseja um feliz aniversário ao(à) ${nome}! Que este novo ano seja cheio de alegria, saúde e boas conquistas.\nUm abraço carinhoso! 💙🎈`;
+  else if(st==='Atrasada')txt=`Olá! A mensalidade referente a ${nome} está em aberto.\nSe já pagou, desconsidere e nos envie o comprovante. Caso contrário, use o link de pagamento (PIX/boleto).\nEstamos à disposição! Equipe Fora da Caixa 💙`;
+  else txt=`Olá! Passando para lembrar que a mensalidade referente a ${nome} está próxima do vencimento.\nO pagamento pode ser feito pelo link (PIX/boleto). É só enviar o comprovante depois.\nQualquer dúvida, estamos aqui! Equipe Fora da Caixa 💙`;
+  openModal(`<div class="mh"><b>${kind==='aniver'?'Mensagem de aniversário':'Lembrete de cobrança'}</b><button class="x" data-close>×</button></div><div class="mb"><div class="quote" id="qmsg">${txt}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-close>Fechar</button><button class="btn" data-copy>Copiar mensagem</button></div></div>`);}
+function modalRegua(){openModal(`<div class="mh"><b>Régua de cobrança</b><button class="x" data-close>×</button></div><div class="mb"><p class="muted">Sequência automática por WhatsApp e e-mail. Cada etapa usa um modelo editável.</p>${[['3 dias antes','Lembrete gentil + link de pagamento'],['No vencimento','Aviso de vencimento hoje'],['3 dias em atraso','Aviso de atraso'],['7 dias em atraso','Aviso firme + inadimplência']].map(s=>`<div class="att"><div><b>${s[0]}</b><div class="muted" style="font-size:12px">${s[1]}</div></div><span class="pill p-green">ativo</span></div>`).join('')}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Fechar</button></div></div>`);}
+function modalModelo(i){const m=modelos[i];openModal(`<div class="mh"><b>${m[0]}</b><button class="x" data-close>×</button></div><div class="mb"><div class="muted" style="margin-bottom:8px">Tipo: ${m[1]} · variáveis entre chaves são preenchidas pelo sistema.</div><div class="quote">${m[2]}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn ghost" data-close>Fechar</button><button class="btn" data-toast="Modelo salvo (protótipo)" data-close>Salvar</button></div></div>`);}
+
+/* ------ render + eventos ------ */
+function render(){
+  document.getElementById('ptitle').textContent=titulos[state.route];
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.route===state.route));
+  const v={painel:vPainel,participantes:vParticipantes,grupos:vGrupos,contratos:vContratos,cobranca:vCobranca,financeiro:vFinanceiro,relatorio:vRelatorio,portal:vPortal,planos:vPlanos,categorias:vCategorias,modelos:vModelos,usuarios:vUsuarios,locais:vLocais}[state.route];
+  document.getElementById('app').innerHTML=v();
+  document.querySelector('.main').scrollTop=0;window.scrollTo(0,0);
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1900);}
+document.getElementById('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();state.route=a.dataset.route;render();});
+document.getElementById('ovl').addEventListener('click',e=>{if(e.target.id==='ovl')closeModal();});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-close],[data-part],[data-grupo],[data-new],[data-baixa],[data-msg],[data-toast],[data-ptab],[data-ftab],[data-ctab],[data-pres],[data-aus],[data-copy],[data-regua],[data-modelo],[data-ctr-gen],[data-ctr-sign]');
+  if(!t)return;
+  if(t.dataset.close!==undefined)return closeModal();
+  if(t.dataset.toast!==undefined)return toast(t.dataset.toast);
+  if(t.dataset.new==='part')return modalNovoPart();
+  if(t.dataset.new==='avulsa')return modalAvulsa();
+  if(t.dataset.part)return drawerPart(+t.dataset.part);
+  if(t.dataset.grupo){state.pTab='dados';return drawerGrupo(+t.dataset.grupo);}
+  if(t.dataset.regua!==undefined)return modalRegua();
+  if(t.dataset.modelo!==undefined)return modalModelo(+t.dataset.modelo);
+  if(t.dataset.msg)return modalMsg(t.dataset.msg,t.dataset.nome,t.dataset.st);
+  if(t.dataset.copy!==undefined){const s=document.getElementById('qmsg').innerText;navigator.clipboard&&navigator.clipboard.writeText(s);return toast('Mensagem copiada');}
+  if(t.dataset.ptab){state.pTab=t.dataset.ptab;return drawerPart(state.pAtual);}
+  if(t.dataset.ftab){state.fTab=t.dataset.ftab;return render();}
+  if(t.dataset.ctab){state.cTab=t.dataset.ctab;return render();}
+  if(t.dataset.pres){presenca[t.dataset.pres]='pres';return drawerGrupo(state.gAtual);}
+  if(t.dataset.aus){presenca[t.dataset.aus]='aus';return drawerGrupo(state.gAtual);}
+  if(t.dataset.baixa){const m=mensalidades.find(x=>x.pid==t.dataset.baixa);if(m){m.status='Paga';toast('Pagamento registrado — confirmação enviada ao responsável');render();}return;}
+  if(t.dataset.ctrGen){const p=participantes.find(x=>x.id==t.dataset.ctrGen);if(p){p.contrato='Enviado';toast('Contrato gerado e enviado para assinatura');closeModal();render();}return;}
+  if(t.dataset.ctrSign){const p=participantes.find(x=>x.id==t.dataset.ctrSign);if(p){p.contrato='Assinado';toast('Contrato assinado ✓');closeModal();render();}return;}
+});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='fBusca'){state.pBusca=e.target.value;const v=e.target.value;render();const n=document.getElementById('fBusca');if(n){n.focus();n.setSelectionRange(v.length,v.length);}}
+  else if(id==='fStatus'){state.pStatus=e.target.value;render();}
+  else if(id==='fGrupo'){state.pGrupo=e.target.value;render();}
+  else if(id==='fContrato'){state.pContrato=e.target.value;render();}
+  else if(id==='fCat'){state.fCat=e.target.value;render();}
+});
+render();
+</script>
+</body>
+</html>
